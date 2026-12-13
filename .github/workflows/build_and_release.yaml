@@ -95,7 +95,18 @@ jobs:
             wget https://github.com/aseprite/skia/releases/download/m124-08a5439a6b/Skia-Linux-Release-x64.zip
             unzip Skia-Linux-Release-x64.zip -d skia
           fi
+      - name: Install Ninja (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'ninja-win.zip'
+          $dir = Join-Path $env:RUNNER_TEMP 'ninja'
+          Invoke-WebRequest -Uri 'https://github.com/ninja-build/ninja/releases/download/v1.12.0/ninja-win.zip' -OutFile $zip
+          Expand-Archive -LiteralPath $zip -DestinationPath $dir -Force
+          Add-Content -Path $env:GITHUB_PATH -Value $dir
+          & (Join-Path $dir 'ninja.exe') --version
       - uses: aseprite/get-ninja@main
+        if: runner.os != 'Windows'
       - uses: ilammy/msvc-dev-cmd@v1.13.0
         if: runner.os == 'Windows'
       - name: Generating Makefiles
